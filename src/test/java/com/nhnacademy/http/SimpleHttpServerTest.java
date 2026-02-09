@@ -34,8 +34,8 @@ class SimpleHttpServerTest {
     @BeforeAll
     static void beforeAllSetUp(){
         Thread thread = new Thread(()->{
-            SimpleHttpServer simpleHttpServer = new SimpleHttpServer(TEST_PORT);
             try {
+            SimpleHttpServer simpleHttpServer = new SimpleHttpServer(TEST_PORT);
                 simpleHttpServer.start();
             } catch (IOException e) {
                 throw new RuntimeException(e);
