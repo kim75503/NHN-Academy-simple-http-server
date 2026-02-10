@@ -27,12 +27,11 @@ public class SimpleHttpServer {
     private final ServerSocket serverSocket;
 
     //TODO#1 CRLF를 선언합니다. CRLF는 Carriage Return (CR) 와 Line Feed (LF)를 의미하며, HTTP 프로토콜에서 줄 바꿈을 나타내기 위해 사용됩니다. 이는 \r\n으로 표현됩니다.
-    private static final String CRLF = "\n";
+    private static final String CRLF = "\r\n";
 
     public SimpleHttpServer() throws IOException {
         //TODO#2 기본 port는 DEFAULT_PORT을 사용합니다.
-        port = DEFAULT_PORT;
-        serverSocket = new ServerSocket(this.port);
+        this(DEFAULT_PORT);
     }
 
     public SimpleHttpServer(int port) throws IOException {
@@ -69,7 +68,7 @@ public class SimpleHttpServer {
                     log.debug("{}", line);
 
                     //TODO#8 종료 조건 null or size==0
-                    if(line.isEmpty())
+                    if(line == null || line.isEmpty())
                         break;
                 }
                 log.debug("------HTTP-REQUEST_end()");
@@ -87,35 +86,36 @@ public class SimpleHttpServer {
                 responseBody.append("<html>");
                 //html tag를 추가하세요.
                 responseBody.append("<body>");
-                responseBody.append("<h1>hello java");
-                responseBody.append("</body");
+                responseBody.append("<h1>hello java</h1>");
+                responseBody.append("<h1>hello simple-http-server</h1>");
+                responseBody.append("</body>");
                 responseBody.append("</html>");
 
                 StringBuilder responseHeader = new StringBuilder();
 
                 //TODO#10 HTTP/1.0 200 OK
-                responseHeader.append("HTTP/1.0 200 OK");
+                responseHeader.append(String.format("HTTP/1.0 200 OK%s",CRLF));
 
                 responseHeader.append(String.format("Server: HTTP server/0.1%s",CRLF));
 
                 //TODO#11 Content-type: text/html; charset=UTF-8"
-                responseHeader.append("Content-type: text/html; charset=UTF-8\"");
+                responseHeader.append(String.format("Content-type: text/html; charset=UTF-8%s",CRLF));
 
 
                 //TODO#12  Connection: close 헤더를 사용하면 해당 요청 후에 연결이 닫히게 된다.
-                responseHeader.append("Connection: close");
+                responseHeader.append(String.format("Connection: Closed%s",CRLF));
 
                 //TODO#13 responseBody의  Content-Length를 설정 합니다.
-                responseHeader.append("Content-Length");
+                responseHeader.append(String.format("Content-Length:%d %s%s",responseBody.toString().length(), CRLF, CRLF));
 
                 //TODO#14 write Response Header
-                bufferedWriter.write("");
+                bufferedWriter.write(responseHeader.toString());
 
                 //TODO#15 write Response Body
-                bufferedWriter.write("");
+                bufferedWriter.write(responseBody.toString());
 
                 //TODO#16 buffer에 등록된 Response (header, body) flush 합니다.(socket을 통해서 clent에 응답 합니다.)
-
+                bufferedWriter.flush();
 
                 log.debug("header:{}",responseHeader);
                 log.debug("body:{}",responseBody);
