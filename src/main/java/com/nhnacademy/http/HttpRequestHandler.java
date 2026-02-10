@@ -31,29 +31,34 @@ public class HttpRequestHandler implements Runnable {
 
     public HttpRequestHandler() {
         //TODO#1 requestQueue를 초기화 합니다. Java에서 Queue의 구현체인 LinkedList를 사용 합니다.
-        requestQueue = null;
+        requestQueue = new LinkedList<>();
     }
 
-    public synchronized void addRequest(Socket client){
+    public synchronized void addRequest(Socket client) throws InterruptedException {
 
         /* TODO#2 queueSize >= MAX_QUEUE_SIZE 대기 합니다.
             즉 queue에 데이터가 소비될 때 까지 client Socket을 Queue에 등록하는 작업을 대기 합니다.
         */
-
+            while(requestQueue.size() >= MAX_QUEUE_SIZE) {
+                wait();
+            }
 
         //TODO#3 requestQueue에 client를 추가 합니다.
-
+        requestQueue.add(client);
 
         //TODO#4 대기하고 있는 Thread를 깨웁니다.
-
+        notifyAll();
     }
 
-    public synchronized Socket getRequest(){
+    public synchronized Socket getRequest() throws InterruptedException {
 
         //TODO#5 requestQueue가 비어 있다면 대기 합니다.
-
+        while(requestQueue.isEmpty()){
+            wait();
+        }
         //TODO#6 대기하고 있는 Thread를 깨우고, requestQueue에서 client를 반환 합니다.
-        return null;
+        notifyAll();
+        return requestQueue.poll();
     }
 
     @Override
@@ -61,11 +66,62 @@ public class HttpRequestHandler implements Runnable {
 
         while(true) {
             //TODO#7 getRequest()를 호출하여 client를 requestQueue로 부터 얻습니다., requestQueue가 비어있다면 대기 합니다.
-            Socket client = null;
+            try (
+                Socket client = getRequest();
 
-            //TODO#8 다음과 같은 message가 응답되도록 구현 합니다. exercise-step2를 참고하세요
-            //<html><body><h1>{threadA}:hello java</h1></body></html>
-            //<html><body><h1>{threadB}:hello java</h1></body></html>
+                BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(client.getInputStream()));
+                BufferedWriter bufferedWriter = new BufferedWriter(new OutputStreamWriter(client.getOutputStream()))
+            ){
+                StringBuilder requestBuilder = new StringBuilder();
+                log.debug("------HTTP-REQUEST_start()");
+                while(true){
+                    String line = bufferedReader.readLine();
+
+                    requestBuilder.append(line);
+                    if(line == null || line.isEmpty()){
+                        break;
+                    }
+
+                }
+                log.debug("-----HTTP-REQUEST_end()");
+                //TODO#8 다음과 같은 message가 응답되도록 구현 합니다. exercise-step2를 참고하세요
+                //<html><body><h1>{threadA}:hello java</h1></body></html>
+                //<html><body><h1>{threadB}:hello java</h1></body></html>
+
+                StringBuilder responseBody = new StringBuilder();
+
+                String threadName = Thread.currentThread().getName();
+
+                responseBody.append("<html>");
+                responseBody.append("<body>");
+                responseBody.append("<h1>{"+threadName+"}:hello java</h1>");
+                responseBody.append("</body>");
+                responseBody.append("</html>");
+
+                StringBuilder responseHeader = new StringBuilder();
+
+                responseHeader.append(String.format("HTTP/1.0 200 OK%s",CRLF));
+                responseHeader.append(String.format("Server: HTTP server/0.1%s",CRLF));
+                responseHeader.append(String.format("Content-type: text/html; charset=UTF-8%s",CRLF));
+                responseHeader.append(String.format("Connection: Closed%s",CRLF));
+                responseHeader.append(String.format("Content-Length:%d %s%s",responseBody.toString().length(), CRLF,CRLF));
+
+                bufferedWriter.write(responseHeader.toString());
+                bufferedWriter.write(responseBody.toString());
+                bufferedWriter.flush();
+
+                log.debug("header:{}",responseHeader);
+                log.debug("body:{}",responseBody);
+
+
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+
+
+
 
         }
     }
