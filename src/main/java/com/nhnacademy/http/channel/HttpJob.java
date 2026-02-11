@@ -85,7 +85,6 @@ public class HttpJob implements Executable {
                 bufferedWriter.flush();
 
 
-
             }catch (IOException e){
                 log.error("Exception%s",e);
             }
