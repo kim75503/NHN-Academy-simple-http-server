@@ -99,7 +99,11 @@ class RequestChannelTest {
         RequestChannel requestChannel = new RequestChannel(10);
 
         Thread thread = new Thread(()->{
-            requestChannel.getHttpJob();
+            try {
+                requestChannel.getHttpJob();
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
         });
         thread.setName("my-thread");
         thread.start();

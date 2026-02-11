@@ -27,30 +27,38 @@ public class RequestChannel {
 
     public RequestChannel(long queueSize){
         //TODO#16 queueSize < 0  IllegalArgumentException 발생 합니다. 적절히 Error Message를 작성하세요.
-
+        if(queueSize <0){
+            throw new IllegalArgumentException("맞지 않은 크기입니다."+queueSize);
+        }
         //TODO#17 queueSize, requestQueue를 초기화 합니다.
-        this.queueSize = 0;
-        this.requestQueue = null;
+        this.queueSize = queueSize;
+        this.requestQueue = new LinkedList<>();
     }
 
-    public synchronized void addHttpJob(Executable executable){
+    public synchronized void addHttpJob(Executable executable) throws InterruptedException {
          /* TODO#18 queueSize >= MAX_QUEUE_SIZE 대기 합니다.
             즉 queue에 데이터가 소비될 때 까지 client Socket을 Queue에 등록하는 작업을 대기 합니다.
         */
+        while(requestQueue.size() >= QUEUE_MAX_SIZE){
+            wait();
+        }
 
         //TODO#19 requestQueue에 executable를 추가 합니다.
-
+        requestQueue.add(executable);
 
         //TODO#20 대기하고 있는 Thread를 깨웁니다.
-
+        notifyAll();
     }
 
-    public synchronized Executable getHttpJob(){
+    public synchronized Executable getHttpJob() throws InterruptedException {
 
         //TODO#21 requestQueue가 비어 있다면 대기 합니다.
+        while(requestQueue.isEmpty()){
+            wait();
+        }
 
         //TODO#22 대기하고 있는 Thread를 깨우고, requestQueue에서 Executable을 반환 합니다.
-
-        return null;
+        notifyAll();
+        return requestQueue.poll();
     }
 }

@@ -18,6 +18,9 @@ import org.junit.jupiter.api.*;
 import org.junit.platform.commons.function.Try;
 import org.junit.platform.commons.util.ReflectionUtils;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 @Slf4j
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class WorkerThreadPoolTest {
@@ -25,7 +28,7 @@ class WorkerThreadPoolTest {
     static WorkerThreadPool threadPool;
     static RequestChannel requestChannel;
     @BeforeAll
-    static void beforeAllSetUp() {
+    static void beforeAllSetUp() throws InterruptedException {
         requestChannel = new RequestChannel();
         threadPool = new WorkerThreadPool(10,requestChannel);
         threadPool.start();
@@ -36,7 +39,8 @@ class WorkerThreadPoolTest {
     @DisplayName("poolSize < 0")
     void constructorTest1(){
         //TODO#101 poolsize <0  IllegalArgumentException 발생하는지 검증 합니다.
-
+        assertThrows(IllegalArgumentException.class, () ->
+                new WorkerThreadPool(-1,requestChannel));
     }
 
     @Test
@@ -44,7 +48,8 @@ class WorkerThreadPoolTest {
     @DisplayName("runnable  parameter check ")
     void constructorTest2(){
         //TODO#102 runable parameter null 이면 IllegalArgumentException 발생하는지 검증 합니다.
-
+        assertThrows(IllegalArgumentException.class, ()->
+                new WorkerThreadPool(1,null));
     }
 
     @Test
@@ -55,7 +60,7 @@ class WorkerThreadPoolTest {
         Thread[] workerThreads = (Thread[]) readFieldValue.get();
 
         //TODO#103 기본 생성자로 생성한  threadList poolSize가 10으로 생성되었는지 검증 합니다.
-
+assertEquals(10, workerThreads.length);
     }
 
     @Test
@@ -68,10 +73,13 @@ class WorkerThreadPoolTest {
         int aliveCount = 0;
 
         //TODO#104 workerThreads의 각각의 thread가 isAlive()면 aliveCount++ 될 수 있또록 구현
-
+        for(Thread t : workerThreads){
+            if(t.isAlive())
+                aliveCount++;
+        }
 
         log.debug("aliveCount:{}",aliveCount);
-        Assertions.assertEquals(10,aliveCount);
+        assertEquals(10,aliveCount);
     }
 
     @Test
@@ -86,9 +94,13 @@ class WorkerThreadPoolTest {
         int terminatedCount = 0;
 
         //TODO#105 threadList의 각각의 thread의 상태가 TERMINATED이면 terminatedCount++ 될 수 있도록 구현 합니다.
+        for(Thread t : workerThreads){
+            if(t.getState() == Thread.State.TERMINATED)
+                terminatedCount++;
+        }
 
         log.debug("terminatedCount:{}",terminatedCount);
-        Assertions.assertEquals(10,terminatedCount);
+        assertEquals(10,terminatedCount);
     }
 
 }

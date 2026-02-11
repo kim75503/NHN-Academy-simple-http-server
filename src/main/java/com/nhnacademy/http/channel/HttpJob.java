@@ -17,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.*;
 import java.net.Socket;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.security.cert.CRL;
 import java.util.Objects;
 
@@ -44,6 +45,51 @@ public class HttpJob implements Executable {
         //<html><body><h1>thread-1:hello java</h1></body>
         //<html><body><h1>thread-2:hello java</h1></body>
         //....
+        while(true){
+            try(
+                    BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(client.getInputStream()));
+                    BufferedWriter bufferedWriter = new BufferedWriter(new OutputStreamWriter(client.getOutputStream()))
+
+            ){
+                StringBuilder requestBuilder = new StringBuilder();
+
+                while(true){
+                    String line = bufferedReader.readLine();
+
+                    requestBuilder.append(line);
+                    if(line == null || line.isEmpty())
+                        break;
+                }
+
+                String body = String.format("""
+                    <html>
+                        <body>
+                            <h1>{%s}hello java</h1>
+                        </body>
+                    </html>
+                """,Thread.currentThread().getName());
+
+                byte[] bodyBytes = body.getBytes(StandardCharsets.UTF_8);
+
+                String header = String.format("""
+                        HTTP/1.0 200 OK\r
+                        Server: HTTP server/0.1\r
+                        Content-Type: text/html; charset=UTF-8\r
+                        Connection: close\r
+                        Content-Length: %d\r
+                        \r
+                        """, bodyBytes.length);
+
+                bufferedWriter.write(header);
+                bufferedWriter.write(body);
+                bufferedWriter.flush();
+
+
+
+            }catch (IOException e){
+                log.error("Exception%s",e);
+            }
+        }
 
     }
 }
