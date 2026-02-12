@@ -25,7 +25,9 @@ public class CounterUtils {
          - context에 증가된 값을 저장 합니다.
          - increaseAndGet() method는 동기화 처리 되어야 합니다.
         */
-
-        return 0l;
+        Context context = ContextHolder.getApplicationContext();
+        long count = (long) context.getAttribute(CONTEXT_COUNTER_NAME);
+        context.setAttribute(CONTEXT_COUNTER_NAME, ++count);
+        return count;
     }
 }
