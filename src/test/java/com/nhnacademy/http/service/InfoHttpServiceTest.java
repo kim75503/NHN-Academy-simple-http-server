@@ -63,7 +63,7 @@ class InfoHttpServiceTest {
 
     @Test
     @DisplayName("doGet")
-    void doGet() {
+    void doGet() throws IOException {
         Mockito.when(httpRequest.getMethod()).thenReturn("GET");
 
         httpService.service(httpRequest,httpResponse);
@@ -73,6 +73,12 @@ class InfoHttpServiceTest {
 
         //TODO#103- response 검증, httpStatuscode: 200, description: OK 검증 합니다.
         Assertions.assertAll(
+                () ->{
+                    assertTrue(response.contains("200"));
+                },
+                ()->{
+                    assertTrue(response.contains("OK"));
+                }
 
         );
     }
@@ -82,6 +88,8 @@ class InfoHttpServiceTest {
     void doPost(){
         //TODO#104- response 검증,  request method = POST, RuntimeException이 발생 합니다.
         Mockito.when(httpRequest.getMethod()).thenReturn("POST");
-
+        assertThrows(RuntimeException.class, ()->
+                httpService.service(httpRequest, httpResponse)
+        );
     }
 }

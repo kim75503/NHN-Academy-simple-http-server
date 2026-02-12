@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
 
 @Slf4j
 public class NotFoundHttpService implements HttpService{
@@ -28,16 +29,19 @@ public class NotFoundHttpService implements HttpService{
         - Description: Not Found
      */
     @Override
-    public void doGet(HttpRequest httpRequest, HttpResponse httpResponse) {
+    public void doGet(HttpRequest httpRequest, HttpResponse httpResponse) throws IOException {
         //Body-설정
-        String responseBody = null;
+        String responseBody = ResponseUtils.tryGetBodyFromFile(ResponseUtils.DEFAULT_404);
 
         //Header-설정
-        String responseHeader = null;
+        String responseHeader = ResponseUtils.createResponseHeader(404,"UTF-8", responseBody.getBytes("utf-8").length);
 
         //PrintWriter 응답
-        try(PrintWriter bufferedWriter = null;){
-
+        try(PrintWriter bufferedWriter = httpResponse.getWriter();){
+            bufferedWriter.write(responseHeader);
+            bufferedWriter.write(responseBody);
+            bufferedWriter.flush();
+            log.debug("Body:{}", responseBody.toString());
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

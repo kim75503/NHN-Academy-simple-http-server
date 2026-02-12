@@ -25,6 +25,8 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 @Slf4j
 class NotFoundHttpServiceTest {
 
@@ -58,7 +60,7 @@ class NotFoundHttpServiceTest {
 
     @Test
     @DisplayName("doGet : 404 not found")
-    void doGet() {
+    void doGet() throws IOException {
         Mockito.when(httpRequest.getMethod()).thenReturn("GET");
 
         httpService.service(httpRequest,httpResponse);
@@ -68,6 +70,12 @@ class NotFoundHttpServiceTest {
 
         //TODO#105- response 검증, httpStatuscode: 404, description: Not Found 검증 합니다.
         Assertions.assertAll(
+                () ->{
+                    assertTrue(response.contains("404"));
+                },
+                ()->{
+                    assertTrue(response.contains("Not Found"));
+                }
 
         );
     }

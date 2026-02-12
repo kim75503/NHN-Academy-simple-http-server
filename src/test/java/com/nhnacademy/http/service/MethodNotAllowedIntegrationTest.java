@@ -15,6 +15,7 @@ package com.nhnacademy.http.service;
 import com.nhnacademy.http.SimpleHttpServer;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.*;
+import org.mockito.Mockito;
 
 import java.io.IOException;
 import java.net.URI;
@@ -22,6 +23,9 @@ import java.net.URISyntaxException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 @Slf4j
 public class MethodNotAllowedIntegrationTest {
@@ -54,13 +58,24 @@ public class MethodNotAllowedIntegrationTest {
         log.debug("response:{}",response.body());
 
         //TODO#107- response.statusCode() ==  405 검증 합니다.
+        assertEquals(response.statusCode(), 405);
 
     }
     @Test
     @DisplayName("doPost : 405 method not allowed , /info.html")
     void doPost2() throws URISyntaxException, IOException, InterruptedException {
-        //TODO#108 - /info.html은 doGet 구현 되어있습니다. POST 요청을 했을 때 response.statusCode() == 405인지 검증 합니다.
 
+        //TODO#108 - /info.html은 doGet 구현 되어있습니다. POST 요청을 했을 때 response.statusCode() == 405인지 검증 합니다.
+        HttpClient httpClient = HttpClient.newHttpClient();
+        String nrl = String.format("http://localhost:%d/info.html", TEST_PORT);
+
+        HttpRequest request = HttpRequest.newBuilder()
+                        .uri(new URI(nrl))
+                        .POST(HttpRequest.BodyPublishers.noBody())
+                        .build();
+
+        HttpResponse<String> response = httpClient.send(request,HttpResponse.BodyHandlers.ofString());
+        assertEquals(405 , response.statusCode());
     }
 
     @AfterAll

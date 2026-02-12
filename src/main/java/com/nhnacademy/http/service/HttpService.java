@@ -15,12 +15,14 @@ package com.nhnacademy.http.service;
 import com.nhnacademy.http.request.HttpRequest;
 import com.nhnacademy.http.response.HttpResponse;
 
+import java.io.IOException;
+
 /*TODO#1 Http Request, Http Response를 parameter를 인자로 받고 http 요청을 처리 하고 응답하는 역할을 합니다.
     - HttpService interface 이해 합니다.
  */
 public interface HttpService {
 
-    default void service(HttpRequest httpRequest, HttpResponse httpResponse){
+    default void service(HttpRequest httpRequest, HttpResponse httpResponse) throws IOException {
         //httpRequest.getMethod()에 따라서 doGet() or doPost()를 호출 합니다.
         if(httpRequest.getMethod().equals("GET")){
             doGet(httpRequest, httpResponse);
@@ -29,7 +31,7 @@ public interface HttpService {
         }
     }
 
-    default void doGet(HttpRequest httpRequest, HttpResponse httpResponse){
+    default void doGet(HttpRequest httpRequest, HttpResponse httpResponse) throws IOException {
         throw new RuntimeException("405 - Method Not Allowd");
     }
 

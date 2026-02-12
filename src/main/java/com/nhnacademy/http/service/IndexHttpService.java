@@ -18,7 +18,10 @@ import com.nhnacademy.http.util.ResponseUtils;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.PrintStream;
 import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
 
 @Slf4j
 public class IndexHttpService implements HttpService{
@@ -27,18 +30,21 @@ public class IndexHttpService implements HttpService{
     */
 
     @Override
-    public void doGet(HttpRequest httpRequest, HttpResponse httpResponse) {
+    public void doGet(HttpRequest httpRequest, HttpResponse httpResponse) throws IOException {
 
         //Body-설정
-        String responseBody = null;
+        String responseBody = ResponseUtils.tryGetBodyFromFile(httpRequest.getRequestURI());
         
         //Header-설정
-        String responseHeader = null;
+        String responseHeader = ResponseUtils.createResponseHeader(200, "UTF-8", responseBody.getBytes("utf-8").length);
 
 
         //PrintWriter 응답
-        try(PrintWriter bufferedWriter = null){
-
+        try(PrintWriter bufferedWriter = httpResponse.getWriter();){
+            bufferedWriter.write(responseHeader);
+            bufferedWriter.write(responseBody);
+            bufferedWriter.flush();
+            log.debug("body:{}", responseBody.toString());
 
         } catch (Exception e) {
             throw new RuntimeException(e);

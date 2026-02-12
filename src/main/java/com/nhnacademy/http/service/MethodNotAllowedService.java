@@ -31,17 +31,20 @@ public class MethodNotAllowedService implements HttpService{
      */
 
     @Override
-    public void service(HttpRequest httpRequest, HttpResponse httpResponse) {
+    public void service(HttpRequest httpRequest, HttpResponse httpResponse) throws IOException {
         //Body-설정
-        String responseBody = null;
+        String responseBody = ResponseUtils.tryGetBodyFromFile(httpRequest.getRequestURI());
 
 
         //Header-설정
-        String responseHeader = null;
+        String responseHeader = ResponseUtils.createResponseHeader(405,"UTF-8",responseBody.getBytes("utf-8").length);
 
         //PrintWriter 응답
-        try(PrintWriter bufferedWriter = null;){
-
+        try(PrintWriter bufferedWriter = httpResponse.getWriter();){
+            bufferedWriter.write(responseHeader);
+            bufferedWriter.write(responseBody);
+            bufferedWriter.flush();
+            log.debug("responseBody:{}", responseBody);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
