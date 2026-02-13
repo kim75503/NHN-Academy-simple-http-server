@@ -17,10 +17,7 @@ import com.nhnacademy.http.channel.RequestChannel;
 import com.nhnacademy.http.context.ApplicationContext;
 import com.nhnacademy.http.context.Context;
 import com.nhnacademy.http.context.ContextHolder;
-import com.nhnacademy.http.service.IndexHttpService;
-import com.nhnacademy.http.service.InfoHttpService;
-import com.nhnacademy.http.service.MethodNotAllowedService;
-import com.nhnacademy.http.service.NotFoundHttpService;
+import com.nhnacademy.http.service.*;
 import com.nhnacademy.http.util.CounterUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.w3c.dom.css.Counter;
@@ -59,6 +56,7 @@ public class SimpleHttpServer {
           - index.html, info.html, 404.html, 405.html 을 등록 합니다.
         */
         Context context = ContextHolder.getApplicationContext();
+        context.setAttribute("/register.html", new RegisterService());
         context.setAttribute("/index.html", new IndexHttpService());
         context.setAttribute("/info.html", new InfoHttpService());
         context.setAttribute("/404.html", new NotFoundHttpService());
@@ -67,7 +65,7 @@ public class SimpleHttpServer {
 
         /*TODO#5 Counter 구현을 위해서 CounterUtils.CONTEXT_COUNTER_NAME 으로, 0l 을 context에 등록 합니다.
          */
-        context.setAttribute(CounterUtils.CONTEXT_COUNTER_NAME, 0l);
+        context.setAttribute(CounterUtils.CONTEXT_COUNTER_NAME, 0L);
 
     }
 
@@ -75,7 +73,7 @@ public class SimpleHttpServer {
         //workerThreadPool을 시작 합니다.
         workerThreadPool.start();
 
-        try(ServerSocket serverSocket = new ServerSocket(8080);){
+        try(ServerSocket serverSocket = new ServerSocket(DEFAULT_PORT);){
             while(true){
                 Socket client = serverSocket.accept();
                 requestChannel.addHttpJob(new HttpJob(client));

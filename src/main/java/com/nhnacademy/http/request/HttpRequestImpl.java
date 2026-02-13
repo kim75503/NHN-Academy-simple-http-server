@@ -16,6 +16,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.*;
 import java.net.Socket;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -53,6 +55,9 @@ public class HttpRequestImpl implements HttpRequest {
                 }else{
                     parseHeader(line);
                 }
+            }
+            if ("POST".equalsIgnoreCase(getMethod())) {
+                parseBody(bufferedReader);
             }
         } catch (IOException ex) {
             throw new RuntimeException(ex);
@@ -149,6 +154,34 @@ public class HttpRequestImpl implements HttpRequest {
 
             //queryMap 설정
             headerMap.put(KEY_QUERY_PARAM_MAP, queryMap);
+        }
+    }
+    private void parseBody(BufferedReader reader) throws IOException {
+        String contentLengthHeader = getHeader("Content-Length");
+        if (contentLengthHeader == "null") {
+            return;
+        }
+        int contentLength = Integer.parseInt(contentLengthHeader.trim());
+        char[] bodyChars = new char[contentLength];
+
+        int readCount = reader.read(bodyChars,0,contentLength);
+        String body = new String(bodyChars, 0, readCount);
+
+        Map<String, String> queryMap = getParameterMap();
+        if (queryMap == null) {
+            queryMap = new HashMap<>();
+            headerMap.put(KEY_QUERY_PARAM_MAP, queryMap);
+        }
+
+        //parameterMap
+        String[] pairs =body.split("&");
+        for (String pair: pairs) {
+            String[] keyValue = pair.split("=");
+            if (keyValue.length==2) {
+                String key = keyValue[0];
+                String value = URLDecoder.decode(keyValue[1], StandardCharsets.UTF_8);
+                queryMap.put(key, value);
+            }
         }
     }
 

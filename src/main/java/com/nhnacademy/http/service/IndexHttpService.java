@@ -30,7 +30,7 @@ public class IndexHttpService implements HttpService{
     public void doGet(HttpRequest httpRequest, HttpResponse httpResponse) {
 
         //Body-설정
-        String responseBody = null;
+        String responseBody;
 
         try {
             responseBody = ResponseUtils.tryGetBodyFromFile(httpRequest.getRequestURI());
@@ -38,19 +38,25 @@ public class IndexHttpService implements HttpService{
             //${count} <-- counter 값을 치환 합니다.
 
             responseBody = responseBody.replace("${count}",String.valueOf(CounterUtils.increaseAndGet()));
+            String userId = httpRequest.getParameter("userId");
+            if (userId == null) {
+                userId = "Guest";
+            }else{
+                responseBody = responseBody.replace("${userId}", userId);
+            }
+
+
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
 
-        //Header-설정
         String responseHeader = ResponseUtils.createResponseHeader(200,"UTF-8",responseBody.length());
 
-        //PrintWriter 응답
         try(PrintWriter bufferedWriter = httpResponse.getWriter();){
             bufferedWriter.write(responseHeader);
             bufferedWriter.write(responseBody);
             bufferedWriter.flush();
-            log.debug("body:{}",responseBody.toString());
+            log.debug("body:{}", responseBody);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

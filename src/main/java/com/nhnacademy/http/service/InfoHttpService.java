@@ -41,13 +41,20 @@ public class InfoHttpService implements HttpService {
         name = URLDecoder.decode(name, StandardCharsets.UTF_8);
         String age = httpRequest.getParameter("age");
 
+        String userId = httpRequest.getParameter("userId");
+        if (userId == null) {
+            userId = "Guest";
+        }
+
         log.debug("id:{}",id);
         log.debug("name:{}",name);
         log.debug("age:{}",age);
+        log.debug("userId:{}",userId);
 
         responseBody = responseBody.replace("${id}",id);
         responseBody = responseBody.replace("${name}",name);
         responseBody = responseBody.replace("${age}",age);
+        responseBody = responseBody.replace("${userId}",userId);
 
         //TODO#10 CounterUtils.increaseAndGet()를 이용해서 context에 있는 counter 값을 증가시키고, 반환되는 값을 info.html에 반영 합니다.
         // ${count} <-- counter 값을 치환 합니다.
